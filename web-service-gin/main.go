@@ -104,6 +104,5 @@ func main() {
 		c.JSON(http.StatusNotFound, gin.H{"error": "المهمة غير موجودة"})
 	})
 
-	//تشغيل السيرفر
-	router.Run("localhost:9000")
+	router.Run("0.0.0.0:9000")
 }
