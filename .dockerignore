@@ -1,0 +1,41 @@
+# Git files
+.git
+.github
+
+# Environment files
+.env
+.env.*
+!.env.example
+
+# Dependencies
+vendor/
+node_modules/
+
+# Laravel generated files
+bootstrap/cache/*.php
+storage/logs/*
+storage/framework/cache/data/*
+storage/framework/sessions/*
+storage/framework/views/*
+storage/*.key
+
+# Local database
+database/*.sqlite*
+
+# Development tools
+.vscode/
+.idea/
+.phpunit.result.cache
+
+# Documentation
+docs/
+README.md
+
+# Go backend (built separately)
+web-service-gin/
+
+# Temporary files
+*.log
+*.tmp
+Thumbs.db
+.DS_Store

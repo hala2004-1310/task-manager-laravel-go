@@ -18,11 +18,12 @@ class TaskManager extends Component
 
     public function loadTasks()
     {
-        $response = Http::get('http://localhost:9000/tasks');
+        $response = Http::get(config('services.task_api.url') . '/tasks');
 
         if ($response->successful()) {
             $this->tasks = $response->json();
         }
+        
     }
 
     
@@ -32,7 +33,7 @@ class TaskManager extends Component
             'title' => 'required|min:3',
         ]);
 
-        Http::post('http://localhost:9000/tasks', [
+       Http::post(config('services.task_api.url') . '/tasks',  [
             'title' => $this->title,
             'description' => $this->description,
             'completed' => false,
@@ -54,7 +55,7 @@ class TaskManager extends Component
             $currentStatus = $currentTask['completed'] ?? $currentTask['Completed'] ?? false;
             $taskTitle = $currentTask['title'] ?? $currentTask['Title'] ?? '';
 
-            $response = Http::put("http://localhost:9000/tasks/{$id}", [
+           $response = Http::put(config('services.task_api.url') . "/tasks/{$id}", [
                 'title' => $taskTitle,
                 'completed' => !$currentStatus,
             ]);
@@ -69,7 +70,7 @@ class TaskManager extends Component
   
     public function deleteTask($id)
     {
-        Http::delete("http://localhost:9000/tasks/{$id}");
+        Http::delete(config('services.task_api.url') . "/tasks/{$id}");
         $this->loadTasks(); 
     }
 
