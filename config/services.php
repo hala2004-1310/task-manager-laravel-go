@@ -35,4 +35,8 @@ return [
         ],
     ],
 
+        'task_api' => [
+                 'url' => env('TASK_API_URL', 'http://localhost:9000'),
+    ],
+
 ];
