@@ -61,12 +61,6 @@ git clone https://github.com/hala2004-1310/task-manager-laravel-go.git
 cd task-manager-laravel-go
 ```
 
-Until the Docker changes are merged into main, switch to the Docker branch:
-
-```powershell
-git switch feature/docker-setup
-```
-
 ### 2. Configure the environment
 
 For a fresh installation, create the environment file:
