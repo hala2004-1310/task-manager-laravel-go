@@ -1,0 +1,34 @@
+services:
+  api:
+    build:
+      context: ./web-service-gin
+      dockerfile: Dockerfile
+    image: task-manager-api
+    expose:
+      - "9000"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:9000/tasks"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: task-manager-web
+    ports:
+      - "127.0.0.1:8080:80"
+    environment:
+      APP_ENV: local
+      APP_DEBUG: "false"
+      APP_KEY: "${APP_KEY:?APP_KEY is required}"
+      APP_URL: http://127.0.0.1:8080
+      TASK_API_URL: http://api:9000
+      SESSION_DRIVER: file
+      CACHE_STORE: file
+      QUEUE_CONNECTION: sync
+    depends_on:
+      api:
+        condition: service_healthy
