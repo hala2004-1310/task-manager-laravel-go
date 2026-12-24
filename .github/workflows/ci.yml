@@ -1,0 +1,67 @@
+name: Docker Build and Test
+
+on:
+  push:
+    branches:
+      - main
+      - feature/docker-setup
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Prepare application key
+        run: |
+          echo "APP_KEY=base64:$(openssl rand -base64 32)" >> "$GITHUB_ENV"
+
+      - name: Validate Docker Compose configuration
+        run: docker compose config --quiet
+
+      - name: Build Laravel and Go images
+        run: docker compose build
+
+      - name: Start Docker services
+        run: docker compose up -d --wait --wait-timeout 90
+
+      - name: Check running containers
+        run: docker compose ps
+
+      - name: Test Laravel application
+        run: |
+          curl --fail --retry 5 --retry-delay 3 \
+            --retry-connrefused http://127.0.0.1:8080
+
+      - name: Test Go API from Laravel container
+        run: |
+          docker compose exec -T web php -r '
+            $response = file_get_contents("http://api:9000/tasks");
+            if ($response === false || !is_array(json_decode($response, true))) {
+                exit(1);
+            }
+            echo "Go API is working successfully.";
+          '
+
+      - name: Run Laravel automated tests
+        run: |
+          docker compose run --rm --no-deps \
+            -v "$PWD/tests:/var/www/html/tests" \
+            -v "$PWD/phpunit.xml:/var/www/html/phpunit.xml" \
+            web sh -c "composer install --no-interaction && php artisan test"
+
+      - name: Show logs on failure
+        if: failure()
+        run: docker compose logs --tail=100
+
+      - name: Stop and remove containers
+        if: always()
+        run: docker compose down
